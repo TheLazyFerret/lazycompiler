@@ -2,5 +2,55 @@
 
 #include "./parser.hpp"
 
-using namespace parser;
+#include <cassert>
+#include <charconv>
+#include <system_error>
 
+using namespace parser;
+using namespace parser::impl;
+
+/// Return true if the character is a valid ASCII digit character.
+bool parser::impl::is_digit(char c) noexcept {
+  if (c >= 48 && c <= 57) {
+    return true;
+  }
+  return false;
+}
+
+/// Return true if the character is a whitespace character.
+bool parser::impl::is_whitespace(char c) noexcept {
+  if (c == ' ' || c == '\n' || c == '\t' || c == '\r') {
+    return true;
+  }
+  return false;
+}
+
+/// Advance in the stream until find a not whitespace character.
+void parser::impl::skip_whitespaces(std::istream& stream) {
+  while (stream.good() && is_whitespace(stream.peek())) {
+    stream.get();
+  }
+}
+
+/// Parse a normal number.
+std::expected<int, std::string> parser::impl::parse_number(std::istream& stream) {
+  std::string buffer;
+  if (stream.peek() == '-') {
+    buffer.push_back(stream.get());
+  } else if (stream.peek() == '0') {
+    stream.get(); // Remove the character from the stream.
+    return 0;
+  }
+  while (stream.good()) {
+    if (!is_digit(stream.peek())) {
+      break;
+    }
+    buffer.push_back(stream.get());
+  }
+  int value = 0;
+  const auto [_, ec] = std::from_chars(buffer.data(), buffer.data() + buffer.size(), value);
+  if (ec != std::errc()) {
+    return std::unexpected("Error parsing a number");
+  }
+  return value;
+}

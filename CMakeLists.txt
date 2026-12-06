@@ -11,7 +11,7 @@ project(lazycompiler
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Set the c++ version of the project.
-set(CPP_VERSION cxx_std_20)
+set(CPP_VERSION cxx_std_23)
 
 # Create an option for enabling testing.
 option(TESTING "Enable test compilation" OFF)

@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.30)
 
 # Project declaration.
-project(project_name
+project(lazycompiler
   VERSION 0.0
   LANGUAGES CXX
 )

@@ -1,11 +1,11 @@
 # Module CMakeLists.txt
 
 # Name of the unit.
-set(UNIT_NAME unit)
+set(UNIT_NAME parser)
 
 # Add the library.
 add_library(${UNIT_NAME} STATIC 
-  ${CMAKE_CURRENT_SOURCE_DIR}/unit.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/parser.cpp
 )
 
 # Compilation warnings and stuff.
@@ -22,4 +22,3 @@ target_compile_features(${UNIT_NAME} PUBLIC ${CPP_VERSION})
 target_include_directories(${UNIT_NAME} PUBLIC 
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>
 )
-

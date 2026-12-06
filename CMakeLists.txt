@@ -17,13 +17,10 @@ set(CPP_VERSION cxx_std_20)
 option(TESTING "Enable test compilation" OFF)
 
 # Add the units directories.
-add_subdirectory(src/unit)
+add_subdirectory(src/parser)
 
 # Main executable of the program.
 add_executable(${PROJECT_NAME} src/main.cpp)
-
-# Link with all the necessary units.
-target_link_libraries(${PROJECT_NAME} PRIVATE unit)
 
 # Compilation options.
 target_compile_options(${PROJECT_NAME} PRIVATE
@@ -47,6 +44,6 @@ if (TESTING)
   # Ensure the Boost library for testing exist.
   find_package(Boost COMPONENTS unit_test_framework REQUIRED)
   # Add the testing subdirectories.
-  add_subdirectory(test/unit)
+  add_subdirectory(test/parser)
 endif()
 

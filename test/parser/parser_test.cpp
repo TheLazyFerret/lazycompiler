@@ -120,6 +120,22 @@ BOOST_AUTO_TEST_CASE(parse_name_2) {
   const auto result1 = parse_name(stream1);
   const auto result2 = parse_name(stream2);
 
-  BOOST_TEST(result1.has_value() == false);
-  BOOST_TEST(result2.has_value() == false);
+  BOOST_REQUIRE(result1.has_value() == false);
+  BOOST_REQUIRE(result2.has_value() == false);
+}
+
+BOOST_AUTO_TEST_CASE(parse_instruction_1) {
+  const std::string t1 = "INS2T 4939    ,    $84    , @label     ;  ";
+  std::stringstream stream1(t1);
+
+  const auto result = parse_instruction(stream1);
+
+  BOOST_REQUIRE(result.has_value());
+
+  BOOST_TEST(result->inst_name == "INS2T");
+  BOOST_REQUIRE_EQUAL(result->params.size(), 3);
+
+  BOOST_TEST(std::get<int>(result->params[0]) == 4939);
+  BOOST_TEST(std::get<unsigned char>(result->params[1]) == static_cast<unsigned char>(84));
+  BOOST_TEST(std::get<std::string>(result->params[2]) == "label");
 }

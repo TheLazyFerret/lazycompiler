@@ -118,7 +118,48 @@ std::expected<std::string, std::string> parser::impl::parse_name(std::istream& s
 
 /// Parse a single instruction.
 /// <PARAM> = <NUMBER> OR <LABEL> OR <REGISTER>
-/// <NAME> AND <WHITESPACE> AND ((<PARAM> AND <WHITESPACE>) OR <PARAM>) 
-std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream&) {
-  
+/// <NAME> AND <WHITESPACE> AND ((<PARAM> AND <WHITESPACE>) OR <PARAM>) AND <WHITESPACE> AND ';'
+std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream& stream) {
+  const auto result_name = parse_name(stream);
+  if (!result_name) {
+    return std::unexpected(result_name.error());
+  }
+  if (!is_whitespace(stream.peek())) {
+    return std::unexpected("Error parsing instruction, expected whitespace.");
+  }
+  auto result = Inst(result_name.value());
+  skip_whitespaces(stream);
+  while (stream.good()) {
+    skip_whitespaces(stream);
+    if (stream.peek() == '-' || is_digit(stream.peek())) {
+      const auto parse_number_result = parse_number(stream);
+      if (!parse_number_result) {
+        return std::unexpected(parse_number_result.error());
+      }
+      result.params.push_back(parse_number_result.value());
+    } else if (stream.peek() == '$') {
+      const auto parse_register_result = parse_register(stream);
+      if (!parse_register_result) {
+        return std::unexpected(parse_register_result.error());
+      }
+      result.params.push_back(parse_register_result.value());
+    } else if (stream.peek() == '@') {
+      const auto parse_label_result = parse_label(stream);
+      if (!parse_label_result) {
+        return std::unexpected(parse_label_result.error());
+      }
+      result.params.push_back(parse_label_result.value());
+    } else {
+      return std::unexpected("Error parsing instruction, unkown parameter type.");
+    }
+    skip_whitespaces(stream);
+    if (stream.peek() != ',') {
+      break;
+    }
+    stream.get();
+  }
+  if (stream.get() != ';') {
+    return std::unexpected("Error parsing instruction, expected ';'.");
+  }
+  return result;
 }

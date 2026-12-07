@@ -95,3 +95,31 @@ BOOST_AUTO_TEST_CASE(parse_register_2) {
   BOOST_TEST(result1.has_value() == false);
   BOOST_TEST(result2.has_value() == false);
 }
+
+BOOST_AUTO_TEST_CASE(parse_name_1) {
+  const std::string t1 = "INST1";
+  const std::string t2 = "INSTLALALA2";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_name(stream1);
+  const auto result2 = parse_name(stream2);
+
+  BOOST_TEST(result1.has_value() == true);
+  BOOST_TEST(result1.value() == "INST1");
+  BOOST_TEST(result2.has_value() == true);
+  BOOST_TEST(result2.value() == "INSTLALALA2");
+}
+
+BOOST_AUTO_TEST_CASE(parse_name_2) {
+  const std::string t1 = "sha";
+  const std::string t2 = "1SHS";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_name(stream1);
+  const auto result2 = parse_name(stream2);
+
+  BOOST_TEST(result1.has_value() == false);
+  BOOST_TEST(result2.has_value() == false);
+}

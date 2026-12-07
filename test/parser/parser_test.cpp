@@ -156,3 +156,29 @@ BOOST_AUTO_TEST_CASE(parse_instruction_2) {
   BOOST_TEST(result2.has_value() == false);
   BOOST_TEST(result3.has_value() == false);
 }
+
+BOOST_AUTO_TEST_CASE(parse_comment_1) {
+  const std::string t1 = "# cvuhciehuiochev hveruih h84r4y \n";
+  const std::string t2 = "#\n";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_comment(stream1);
+  const auto result2 = parse_comment(stream2);
+  
+  BOOST_TEST(result1.has_value() == true);
+  BOOST_TEST(result2.has_value() == true);
+}
+
+BOOST_AUTO_TEST_CASE(parse_comment_2) {
+  const std::string t1 = "# cvuhciehuiochev hveruih h84r4y";
+  const std::string t2 = "#";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_comment(stream1);
+  const auto result2 = parse_comment(stream2);
+  
+  BOOST_TEST(result1.has_value() == false);
+  BOOST_TEST(result2.has_value() == false);
+}

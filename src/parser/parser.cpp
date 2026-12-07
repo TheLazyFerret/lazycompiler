@@ -115,3 +115,10 @@ std::expected<std::string, std::string> parser::impl::parse_name(std::istream& s
   }
   return buffer;
 }
+
+/// Parse a single instruction.
+/// <PARAM> = <NUMBER> OR <LABEL> OR <REGISTER>
+/// <NAME> AND <WHITESPACE> AND ((<PARAM> AND <WHITESPACE>) OR <PARAM>) 
+std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream&) {
+  
+}

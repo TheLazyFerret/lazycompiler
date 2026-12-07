@@ -3,4 +3,39 @@
 #define BOOST_TEST_MODULE parser_test
 #include <boost/test/unit_test.hpp>
 
+#include <string>
+#include <sstream>
+
 #include "parser/parser.hpp"
+
+using namespace parser;
+using namespace parser::impl;
+
+BOOST_AUTO_TEST_CASE(parser_number_1) {
+  const std::string t1 = "27472";
+  const std::string t2 = "-5737";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_number(stream1);
+  const auto result2 = parse_number(stream2);
+
+  BOOST_TEST(result1.has_value() == true);
+  BOOST_TEST(result1.value() == 27472);
+  BOOST_TEST(result2.has_value() == true);
+  BOOST_TEST(result2.value() == -5737);
+}
+
+BOOST_AUTO_TEST_CASE(parser_number_2) {
+  const std::string t1 = "-";
+  const std::string t2 = "032892";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_number(stream1);
+  const auto result2 = parse_number(stream2);
+
+  BOOST_TEST(result1.has_value() == false);
+  BOOST_TEST(result2.has_value() == true);
+  BOOST_TEST(result2.value() == 0);
+}

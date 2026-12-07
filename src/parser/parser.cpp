@@ -130,7 +130,7 @@ std::expected<std::string, std::string> parser::impl::parse_comment(std::istream
     }
     buffer.push_back(stream.get());
   }
-  if (stream.peek() != '\n') {
+  if ((stream.peek() != '\n') && !stream.eof()) {
     return std::unexpected("Error parsing comment.");
   }
   stream.get();

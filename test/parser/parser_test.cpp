@@ -165,7 +165,7 @@ BOOST_AUTO_TEST_CASE(parse_comment_1) {
 
   const auto result1 = parse_comment(stream1);
   const auto result2 = parse_comment(stream2);
-  
+
   BOOST_TEST(result1.has_value() == true);
   BOOST_TEST(result2.has_value() == true);
 }
@@ -178,7 +178,21 @@ BOOST_AUTO_TEST_CASE(parse_comment_2) {
 
   const auto result1 = parse_comment(stream1);
   const auto result2 = parse_comment(stream2);
-  
-  BOOST_TEST(result1.has_value() == false);
-  BOOST_TEST(result2.has_value() == false);
+
+  BOOST_TEST(result1.has_value() == true);
+  BOOST_TEST(result2.has_value() == true);
+}
+
+BOOST_AUTO_TEST_CASE(parse_stream_1) {
+  const std::string t1 = R"(
+    INST1 $3, 48383, @label;
+    INST2 $84, -111, @perro, @gato;
+    # This is a commment)";
+  std::stringstream stream1(t1);
+
+  const auto result1 = parse_stream(stream1);
+
+  BOOST_REQUIRE(result1.has_value());
+
+  BOOST_TEST(result1.value().size() == 2);
 }

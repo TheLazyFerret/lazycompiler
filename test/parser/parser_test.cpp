@@ -125,7 +125,7 @@ BOOST_AUTO_TEST_CASE(parse_name_2) {
 }
 
 BOOST_AUTO_TEST_CASE(parse_instruction_1) {
-  const std::string t1 = "INS2T 4939    ,    $84    , @label     ;  ";
+  const std::string t1 = "INS2T :    4939    ,    $84    , @label     ;  ";
   std::stringstream stream1(t1);
 
   const auto result = parse_instruction(stream1);
@@ -185,8 +185,8 @@ BOOST_AUTO_TEST_CASE(parse_comment_2) {
 
 BOOST_AUTO_TEST_CASE(parse_stream_1) {
   const std::string t1 = R"(
-    INST1 $3, 48383, @label;
-    INST2 $84, -111, @perro, @gato;
+    INST1     :$3, 48383, @label;
+    INST2:       $84, -111, @perro, @gato;
     # This is a commment)";
   std::stringstream stream1(t1);
 

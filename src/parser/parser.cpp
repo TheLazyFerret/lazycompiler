@@ -139,17 +139,21 @@ std::expected<std::string, std::string> parser::impl::parse_comment(std::istream
 
 /// Parse a single instruction.
 /// <PARAM> = <NUMBER> OR <LABEL> OR <REGISTER>
-/// <NAME> AND <WHITESPACE> AND ((<PARAM> AND <WHITESPACE>) OR <PARAM>)* AND <WHITESPACE> AND ';'
+/// <NAME> AND ':' AND ((<PARAM> AND ',') OR <PARAM>)* AND ';'
 std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream& stream) {
   const auto result_name = parse_name(stream);
   if (!result_name) {
     return std::unexpected(result_name.error());
   }
-  if (!is_whitespace(stream.peek())) {
-    return std::unexpected("Error parsing instruction, expected whitespace.");
-  }
   auto result = Inst(result_name.value());
   skip_whitespaces(stream);
+  if (stream.peek() == ';') {
+    stream.get();
+    return result;
+  } else if (stream.peek() != ':') {
+    return std::unexpected("Error parsing instruction, expected ':'.");
+  }
+  stream.get();
   while (stream.good()) {
     skip_whitespaces(stream);
     if (stream.peek() == ';') {
@@ -206,6 +210,8 @@ std::expected<std::vector<Inst>, std::string> parser::parse_stream(std::istream&
         return std::unexpected(result.error());
       }
       parser_result.push_back(result.value());
+    } else if (stream.eof()) {
+      break;
     } else {
       return std::unexpected("Error parsing, unexpected character");
     }

@@ -29,7 +29,10 @@ target_compile_options(${PROJECT_NAME} PRIVATE
   -pedantic 
 )
 
-# Use the c++20 standard.
+# Target the libraries created.
+target_link_libraries(${PROJECT_NAME} PRIVATE parser)
+
+# Use the standard specified by CPP_VERSION.
 target_compile_features(${PROJECT_NAME} PRIVATE ${CPP_VERSION})
 
 # Macro definitions for the program.

@@ -64,7 +64,7 @@ std::expected<int, std::string> parser::impl::parse_number(std::istream& stream)
   int value = 0;
   const auto [_, ec] = std::from_chars(buffer.data(), buffer.data() + buffer.size(), value);
   if (ec != std::errc()) {
-    return std::unexpected("Error parsing a number");
+    return std::unexpected("Error parsing a number.");
   }
   return value;
 }
@@ -72,7 +72,7 @@ std::expected<int, std::string> parser::impl::parse_number(std::istream& stream)
 /// Parse a label. Start with '@', and it is followed by letters, numbers.
 std::expected<std::string, std::string> parser::impl::parse_label(std::istream& stream) {
   if (stream.get() != '@') {
-    return std::unexpected("Error parsing label");
+    return std::unexpected("Error parsing label.");
   }
   std::string buffer;
   while (stream.good()) {
@@ -82,7 +82,7 @@ std::expected<std::string, std::string> parser::impl::parse_label(std::istream& 
     buffer.push_back(stream.get());
   }
   if (buffer.empty()) {
-    return std::unexpected("Error parsing label");
+    return std::unexpected("Error parsing label.");
   }
   return buffer;
 }
@@ -90,13 +90,13 @@ std::expected<std::string, std::string> parser::impl::parse_label(std::istream& 
 // Parse a register. Start with a $, and it is followed by a serie of numbers.
 std::expected<unsigned char, std::string> parser::impl::parse_register(std::istream& stream) {
   if (stream.get() != '$') {
-    return std::unexpected("Error parsing register");
+    return std::unexpected("Error parsing register.");
   }
   const auto parse_number_result = parse_number(stream);
   if (!parse_number_result) {
-    return std::unexpected("Error parsing register");
+    return std::unexpected("Error parsing register.");
   } else if (parse_number_result.value() < 0) {
-    return std::unexpected("Error parsing register");
+    return std::unexpected("Error parsing register.");
   }
   return static_cast<unsigned char>(parse_number_result.value());
 }
@@ -104,7 +104,7 @@ std::expected<unsigned char, std::string> parser::impl::parse_register(std::istr
 /// Parse a single instruction name, being a full caps and numbers string, starting with a character.
 std::expected<std::string, std::string> parser::impl::parse_name(std::istream& stream) {
   if (!is_caps(stream.peek())) {
-    return std::unexpected("Error parsing name");
+    return std::unexpected("Error parsing name.");
   }
   std::string buffer;
   while (stream.good()) {
@@ -113,6 +113,26 @@ std::expected<std::string, std::string> parser::impl::parse_name(std::istream& s
     }
     buffer.push_back(stream.get());
   }
+  return buffer;
+}
+
+/// Parse a comment, starting with '#' and end at the end of the line.
+std::expected<std::string, std::string> parser::impl::parse_comment(std::istream& stream) {
+  if (stream.peek() != '#') {
+    return std::unexpected("Error parsing comment.");
+  }
+  stream.get();
+  std::string buffer;
+  while (stream.good()) {
+    if (stream.peek() == '\n') {
+      break;
+    }
+    buffer.push_back(stream.get());
+  }
+  if (stream.peek() != '\n') {
+    return std::unexpected("Error parsing comment.");
+  }
+  stream.get();
   return buffer;
 }
 
@@ -133,8 +153,7 @@ std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream& s
     skip_whitespaces(stream);
     if (stream.peek() == ';') {
       break;
-    }
-    else if (stream.peek() == '-' || is_digit(stream.peek())) {
+    } else if (stream.peek() == '-' || is_digit(stream.peek())) {
       const auto parse_number_result = parse_number(stream);
       if (!parse_number_result) {
         return std::unexpected(parse_number_result.error());

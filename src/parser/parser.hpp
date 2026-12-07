@@ -32,13 +32,14 @@ struct Inst {
 namespace impl {
 
 std::expected<int, std::string> parse_number(std::istream&);
-// std::expected<std::string, std::string> parse_label(std::istream&);
+std::expected<std::string, std::string> parse_label(std::istream&);
 // std::expected<unsigned char, std::string> parse_register(std::istream&);
 
 void skip_whitespaces(std::istream&);
 
 bool is_digit(char) noexcept;
 bool is_whitespace(char) noexcept;
+bool is_label_character(char) noexcept;
 
 }; // namespace impl
 

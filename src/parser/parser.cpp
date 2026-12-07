@@ -25,6 +25,20 @@ bool parser::impl::is_whitespace(char c) noexcept {
   return false;
 }
 
+/// Return true if the character is a valid label one.
+bool parser::impl::is_label_character(char c) noexcept {
+  if (c >= 65 && c <= 90) {
+    return true; // A-Z
+  } else if (c >= 97 && c <= 122) {
+    return true; // a-z
+  } else if (c >= 48 && c <= 57) {
+    return true; // 0-9
+  } else if (c == '_') {
+    return true;
+  }
+  return false;
+}
+
 /// Advance in the stream until find a not whitespace character.
 void parser::impl::skip_whitespaces(std::istream& stream) {
   while (stream.good() && is_whitespace(stream.peek())) {
@@ -53,4 +67,19 @@ std::expected<int, std::string> parser::impl::parse_number(std::istream& stream)
     return std::unexpected("Error parsing a number");
   }
   return value;
+}
+
+/// Parse a label. Start with '@', and it is followed by letters, numbers.
+std::expected<std::string, std::string> parser::impl::parse_label(std::istream& stream) {
+  if (stream.get() != '@') {
+    return std::unexpected("Error parsing label");
+  }
+  std::string buffer;
+  while (stream.good()) {
+    if (!is_label_character(stream.peek())) {
+      break;
+    }
+    buffer.push_back(stream.get());
+  }
+  return buffer;
 }

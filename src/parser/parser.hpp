@@ -23,11 +23,11 @@ struct Inst {
   Inst(Inst&&) = default;                                            // Move constructor.
   Inst& operator=(Inst&&) = default;                                 // Move assigment.
 
-  std::string inst_name;   // Name of the instruction.
+  std::string inst_name;     // Name of the instruction.
   std::vector<arg_t> params; // parameters of the instruction.
 };
 
-// void parse_stream(std::istream&);
+std::expected<std::vector<Inst>, std::string> parse_stream(std::istream&);
 
 namespace impl {
 

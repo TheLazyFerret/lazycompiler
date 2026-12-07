@@ -4,6 +4,7 @@
 
 #include <cassert>
 #include <charconv>
+#include <expected>
 #include <system_error>
 
 using namespace parser;
@@ -187,4 +188,27 @@ std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream& s
     return std::unexpected("Error parsing instruction, expected ';'.");
   }
   return result;
+}
+
+/// Parse a complete stream and return the parsed instructions.
+std::expected<std::vector<Inst>, std::string> parser::parse_stream(std::istream& stream) {
+  std::vector<Inst> parser_result;
+  while (stream.good()) {
+    skip_whitespaces(stream);
+    if (stream.peek() == '#') {
+      const auto result = impl::parse_comment(stream);
+      if (!result) {
+        return std::unexpected(result.error());
+      }
+    } else if (is_caps(stream.peek())) {
+      const auto result = impl::parse_instruction(stream);
+      if (!result) {
+        return std::unexpected(result.error());
+      }
+      parser_result.push_back(result.value());
+    } else {
+      return std::unexpected("Error parsing, unexpected character");
+    }
+  }
+  return parser_result;
 }

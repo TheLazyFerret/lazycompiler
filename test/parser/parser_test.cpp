@@ -139,3 +139,20 @@ BOOST_AUTO_TEST_CASE(parse_instruction_1) {
   BOOST_TEST(std::get<unsigned char>(result->params[1]) == static_cast<unsigned char>(84));
   BOOST_TEST(std::get<std::string>(result->params[2]) == "label");
 }
+
+BOOST_AUTO_TEST_CASE(parse_instruction_2) {
+  const std::string t1 = "INST1                       ;";
+  const std::string t2 = ";";
+  const std::string t3 = "IN";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+  std::stringstream stream3(t3);
+
+  const auto result1 = parse_instruction(stream1);
+  const auto result2 = parse_instruction(stream2);
+  const auto result3 = parse_instruction(stream3);
+
+  BOOST_TEST(result1.has_value() == true);
+  BOOST_TEST(result2.has_value() == false);
+  BOOST_TEST(result3.has_value() == false);
+}

@@ -118,7 +118,7 @@ std::expected<std::string, std::string> parser::impl::parse_name(std::istream& s
 
 /// Parse a single instruction.
 /// <PARAM> = <NUMBER> OR <LABEL> OR <REGISTER>
-/// <NAME> AND <WHITESPACE> AND ((<PARAM> AND <WHITESPACE>) OR <PARAM>) AND <WHITESPACE> AND ';'
+/// <NAME> AND <WHITESPACE> AND ((<PARAM> AND <WHITESPACE>) OR <PARAM>)* AND <WHITESPACE> AND ';'
 std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream& stream) {
   const auto result_name = parse_name(stream);
   if (!result_name) {
@@ -131,7 +131,10 @@ std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream& s
   skip_whitespaces(stream);
   while (stream.good()) {
     skip_whitespaces(stream);
-    if (stream.peek() == '-' || is_digit(stream.peek())) {
+    if (stream.peek() == ';') {
+      break;
+    }
+    else if (stream.peek() == '-' || is_digit(stream.peek())) {
       const auto parse_number_result = parse_number(stream);
       if (!parse_number_result) {
         return std::unexpected(parse_number_result.error());
@@ -153,10 +156,13 @@ std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream& s
       return std::unexpected("Error parsing instruction, unkown parameter type.");
     }
     skip_whitespaces(stream);
-    if (stream.peek() != ',') {
-      break;
+    // There are more arguments.
+    if (stream.peek() == ',') {
+      stream.get();
+      continue;
     }
-    stream.get();
+    // Potentially no more arguments.
+    break;
   }
   if (stream.get() != ';') {
     return std::unexpected("Error parsing instruction, expected ';'.");

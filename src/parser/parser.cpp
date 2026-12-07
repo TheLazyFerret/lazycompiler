@@ -81,5 +81,8 @@ std::expected<std::string, std::string> parser::impl::parse_label(std::istream& 
     }
     buffer.push_back(stream.get());
   }
+  if (buffer.empty()) {
+    return std::unexpected("Error parsing label");
+  }
   return buffer;
 }

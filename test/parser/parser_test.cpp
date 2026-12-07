@@ -3,8 +3,8 @@
 #define BOOST_TEST_MODULE parser_test
 #include <boost/test/unit_test.hpp>
 
-#include <string>
 #include <sstream>
+#include <string>
 
 #include "parser/parser.hpp"
 
@@ -38,4 +38,32 @@ BOOST_AUTO_TEST_CASE(parser_number_2) {
   BOOST_TEST(result1.has_value() == false);
   BOOST_TEST(result2.has_value() == true);
   BOOST_TEST(result2.value() == 0);
+}
+
+BOOST_AUTO_TEST_CASE(parse_label_1) {
+  const std::string t1 = "@perro";
+  const std::string t2 = "@fhe_hd12";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_label(stream1);
+  const auto result2 = parse_label(stream2);
+
+  BOOST_TEST(result1.has_value() == true);
+  BOOST_TEST(result1.value() == "perro");
+  BOOST_TEST(result2.has_value() == true);
+  BOOST_TEST(result2.value() == "fhe_hd12");
+}
+
+BOOST_AUTO_TEST_CASE(parse_label_2) {
+  const std::string t1 = "@";
+  const std::string t2 = "@@@@";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_label(stream1);
+  const auto result2 = parse_label(stream2);
+
+  BOOST_TEST(result1.has_value() == false);
+  BOOST_TEST(result2.has_value() == false);
 }

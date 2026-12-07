@@ -33,7 +33,7 @@ namespace impl {
 
 std::expected<int, std::string> parse_number(std::istream&);
 std::expected<std::string, std::string> parse_label(std::istream&);
-// std::expected<unsigned char, std::string> parse_register(std::istream&);
+std::expected<unsigned char, std::string> parse_register(std::istream&);
 
 void skip_whitespaces(std::istream&);
 

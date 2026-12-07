@@ -86,3 +86,17 @@ std::expected<std::string, std::string> parser::impl::parse_label(std::istream& 
   }
   return buffer;
 }
+
+// Parse a register. Start with a $, and it is followed by a serie of numbers.
+std::expected<unsigned char, std::string> parser::impl::parse_register(std::istream& stream) {
+  if (stream.get() != '$') {
+    return std::unexpected("Error parsing register");
+  }
+  const auto parse_number_result = parse_number(stream);
+  if (!parse_number_result) {
+    return std::unexpected("Error parsing register");
+  } else if (parse_number_result.value() < 0) {
+    return std::unexpected("Error parsing register");
+  }
+  return static_cast<unsigned char>(parse_number_result.value());
+}

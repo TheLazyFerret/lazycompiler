@@ -27,7 +27,9 @@ struct Inst {
   std::vector<arg_t> params; // parameters of the instruction.
 };
 
-std::expected<std::vector<Inst>, std::string> parse_stream(std::istream&);
+using sentence = std::variant<Inst, std::string>;
+
+std::expected<std::vector<sentence>, std::string> parse_stream(std::istream&);
 
 namespace impl {
 

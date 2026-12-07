@@ -17,8 +17,12 @@ int main(/* int argc, char** argv */) {
     std::cout << parser_result.error() << std::endl;
     return EXIT_FAILURE;
   }
-  for (const auto& inst : parser_result.value()) {
-    std::cout << inst.inst_name << std::endl;
+  for (const auto& sent : parser_result.value()) {
+    if (sent.index() == 0) {
+      std::cout << std::get<parser::Inst>(sent).inst_name << std::endl;
+    } else {
+      std::cout << "@" << std::get<std::string>(sent) << std::endl;
+    }
   }
   return EXIT_SUCCESS;
 }

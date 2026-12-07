@@ -195,8 +195,8 @@ std::expected<Inst, std::string> parser::impl::parse_instruction(std::istream& s
 }
 
 /// Parse a complete stream and return the parsed instructions.
-std::expected<std::vector<Inst>, std::string> parser::parse_stream(std::istream& stream) {
-  std::vector<Inst> parser_result;
+std::expected<std::vector<sentence>, std::string> parser::parse_stream(std::istream& stream) {
+  std::vector<sentence> parser_result;
   while (stream.good()) {
     skip_whitespaces(stream);
     if (stream.peek() == '#') {
@@ -209,6 +209,17 @@ std::expected<std::vector<Inst>, std::string> parser::parse_stream(std::istream&
       if (!result) {
         return std::unexpected(result.error());
       }
+      parser_result.push_back(result.value());
+    } else if (stream.peek() == '@') {
+      const auto result = impl::parse_label(stream);
+      if (!result) {
+        return std::unexpected(result.error());
+      }
+      skip_whitespaces(stream);
+      if (stream.peek() != ';') {
+        return std::unexpected("Error parsing label, expected ';'");
+      }
+      stream.get();
       parser_result.push_back(result.value());
     } else if (stream.eof()) {
       break;

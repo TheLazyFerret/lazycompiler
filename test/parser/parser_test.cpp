@@ -196,3 +196,22 @@ BOOST_AUTO_TEST_CASE(parse_stream_1) {
 
   BOOST_TEST(result1.value().size() == 2);
 }
+
+BOOST_AUTO_TEST_CASE(parse_stream_2) {
+  const std::string t1 = R"(
+    INST1     :$3, 48383, @label;
+    @onelabel;
+    @another_label      
+    ;
+    INST2:       $84, -111, @perro, @gato;
+    @label1 ;
+    # This is a commment
+  )";
+  std::stringstream stream1(t1);
+
+  const auto result1 = parse_stream(stream1);
+
+  BOOST_REQUIRE(result1.has_value());
+
+  BOOST_TEST(result1.value().size() == 5);
+}

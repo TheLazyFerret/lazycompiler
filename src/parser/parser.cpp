@@ -100,3 +100,18 @@ std::expected<unsigned char, std::string> parser::impl::parse_register(std::istr
   }
   return static_cast<unsigned char>(parse_number_result.value());
 }
+
+/// Parse a single instruction name, being a full caps and numbers string, starting with a character.
+std::expected<std::string, std::string> parser::impl::parse_name(std::istream& stream) {
+  if (!is_caps(stream.peek())) {
+    return std::unexpected("Error parsing name");
+  }
+  std::string buffer;
+  while (stream.good()) {
+    if (!is_caps(stream.peek()) && !is_digit(stream.peek())) {
+      break;
+    }
+    buffer.push_back(stream.get());
+  }
+  return buffer;
+}

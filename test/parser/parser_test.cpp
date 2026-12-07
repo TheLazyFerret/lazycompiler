@@ -67,3 +67,31 @@ BOOST_AUTO_TEST_CASE(parse_label_2) {
   BOOST_TEST(result1.has_value() == false);
   BOOST_TEST(result2.has_value() == false);
 }
+
+BOOST_AUTO_TEST_CASE(parse_register_1) {
+  const std::string t1 = "$5";
+  const std::string t2 = "$0";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_register(stream1);
+  const auto result2 = parse_register(stream2);
+
+  BOOST_TEST(result1.has_value() == true);
+  BOOST_TEST(result1.value() == 5);
+  BOOST_TEST(result2.has_value() == true);
+  BOOST_TEST(result2.value() == 0);
+}
+
+BOOST_AUTO_TEST_CASE(parse_register_2) {
+  const std::string t1 = "$-5";
+  const std::string t2 = "$";
+  std::stringstream stream1(t1);
+  std::stringstream stream2(t2);
+
+  const auto result1 = parse_register(stream1);
+  const auto result2 = parse_register(stream2);
+
+  BOOST_TEST(result1.has_value() == false);
+  BOOST_TEST(result2.has_value() == false);
+}

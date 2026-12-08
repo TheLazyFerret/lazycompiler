@@ -5,6 +5,7 @@
 #include <cassert>
 #include <charconv>
 #include <expected>
+#include <format>
 #include <system_error>
 
 using namespace parser;
@@ -65,7 +66,7 @@ std::expected<int, std::string> parser::impl::parse_number(std::istream& stream)
   int value = 0;
   const auto [_, ec] = std::from_chars(buffer.data(), buffer.data() + buffer.size(), value);
   if (ec != std::errc()) {
-    return std::unexpected("Error parsing a number.");
+    return std::unexpected("Error parsing a number, unable to convert to number.");
   }
   return value;
 }
@@ -73,7 +74,7 @@ std::expected<int, std::string> parser::impl::parse_number(std::istream& stream)
 /// Parse a label. Start with '@', and it is followed by letters, numbers.
 std::expected<std::string, std::string> parser::impl::parse_label(std::istream& stream) {
   if (stream.get() != '@') {
-    return std::unexpected("Error parsing label.");
+    return std::unexpected("Error parsing label, Expected a '@'.");
   }
   std::string buffer;
   while (stream.good()) {
@@ -83,7 +84,7 @@ std::expected<std::string, std::string> parser::impl::parse_label(std::istream& 
     buffer.push_back(stream.get());
   }
   if (buffer.empty()) {
-    return std::unexpected("Error parsing label.");
+    return std::unexpected("Error parsing label, the label is empty.");
   }
   return buffer;
 }
@@ -91,13 +92,13 @@ std::expected<std::string, std::string> parser::impl::parse_label(std::istream& 
 // Parse a register. Start with a $, and it is followed by a serie of numbers.
 std::expected<unsigned char, std::string> parser::impl::parse_register(std::istream& stream) {
   if (stream.get() != '$') {
-    return std::unexpected("Error parsing register.");
+    return std::unexpected("Error parsing register, expected a '$'");
   }
   const auto parse_number_result = parse_number(stream);
   if (!parse_number_result) {
-    return std::unexpected("Error parsing register.");
+    return std::unexpected(std::format("Error parsing register: {}", parse_number_result.error()));
   } else if (parse_number_result.value() < 0) {
-    return std::unexpected("Error parsing register.");
+    return std::unexpected("Error parsing register, the number is negative.");
   }
   return static_cast<unsigned char>(parse_number_result.value());
 }
@@ -105,7 +106,7 @@ std::expected<unsigned char, std::string> parser::impl::parse_register(std::istr
 /// Parse a single instruction name, being a full caps and numbers string, starting with a character.
 std::expected<std::string, std::string> parser::impl::parse_name(std::istream& stream) {
   if (!is_caps(stream.peek())) {
-    return std::unexpected("Error parsing name.");
+    return std::unexpected("Error parsing instruction name, it doesn't start with caps.");
   }
   std::string buffer;
   while (stream.good()) {
@@ -120,7 +121,7 @@ std::expected<std::string, std::string> parser::impl::parse_name(std::istream& s
 /// Parse a comment, starting with '#' and end at the end of the line.
 std::expected<std::string, std::string> parser::impl::parse_comment(std::istream& stream) {
   if (stream.peek() != '#') {
-    return std::unexpected("Error parsing comment.");
+    return std::unexpected("Error parsing comment, expected a '#'.");
   }
   stream.get();
   std::string buffer;
@@ -131,7 +132,7 @@ std::expected<std::string, std::string> parser::impl::parse_comment(std::istream
     buffer.push_back(stream.get());
   }
   if ((stream.peek() != '\n') && !stream.eof()) {
-    return std::unexpected("Error parsing comment.");
+    return std::unexpected("Error parsing comment, expected '\\n' or EOF.");
   }
   stream.get();
   return buffer;
@@ -224,7 +225,7 @@ std::expected<std::vector<sentence>, std::string> parser::parse_stream(std::istr
     } else if (stream.eof()) {
       break;
     } else {
-      return std::unexpected("Error parsing, unexpected character");
+      return std::unexpected("Error parsing, found unexpected character");
     }
   }
   return parser_result;

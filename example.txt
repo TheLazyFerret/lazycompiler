@@ -1,10 +1,8 @@
 ### Comment.
 
 
-INST1 : $145, -39493, @label;
-# This is a comment.
+INST1 : $145, -39493, @label; # This is a comment.
 # This is another comment.
-
 @label;
 @this_is_another_label;
 

@@ -18,6 +18,7 @@ option(TESTING "Enable test compilation" OFF)
 
 # Add the units directories.
 add_subdirectory(src/parser)
+add_subdirectory(src/analyzer)
 
 # Main executable of the program.
 add_executable(${PROJECT_NAME} src/main.cpp)

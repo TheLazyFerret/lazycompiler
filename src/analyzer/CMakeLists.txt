@@ -16,9 +16,10 @@ target_compile_options(${UNIT_NAME} PRIVATE
 )
 
 # Link the necesary units.
-target_link_libraries(${UNIT_NAME} PRIVATE
+target_link_libraries(${UNIT_NAME} PUBLIC
   parser
   instruction
+  constants
 )
 
 # The C++ standard used (shared by all the project).

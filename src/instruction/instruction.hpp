@@ -10,13 +10,11 @@
 #include <variant>
 #include <vector>
 
+#include "constants/constants.hpp"
+
 namespace instruction {
 
-using Register = unsigned char;
-using Number = int;
-using Label = size_t; // The line position where the label is located.
-
-using Argument = std::variant<Register, Number, Label>;
+using argument_t = std::variant<constants::reg_t, constants::number_t, constants::label_t>;
 
 /// Enum representing each instruction.
 enum class InstructionName : size_t { NOP, ADD };
@@ -52,6 +50,8 @@ public:
   std::string to_string() const final;
 };
 
-std::unique_ptr<Instruction> factory(InstructionName, const std::vector<Argument>&);
+using instruction_t = std::unique_ptr<Instruction>;
+
+instruction_t factory(InstructionName, const std::vector<argument_t>&);
 
 } // namespace instruction

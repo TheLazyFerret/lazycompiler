@@ -15,6 +15,11 @@ target_compile_options(${UNIT_NAME} PRIVATE
   -pedantic
 )
 
+# Link the necesary libraries.
+target_link_libraries(${UNIT_NAME} PRIVATE
+  constants
+)
+
 # The C++ standard used (shared by all the project).
 target_compile_features(${UNIT_NAME} PUBLIC ${CPP_VERSION})
 

@@ -10,10 +10,11 @@
 #include <variant>
 #include <vector>
 
+#include "constants/constants.hpp"
+
 namespace parser {
 
-using Number_t = std::int16_t;
-using arg_t = std::variant<std::string, Number_t, unsigned char>;
+using parser_arg_t = std::variant<constants::number_t, constants::reg_t, std::string>;
 
 // Parsed Instruction.
 struct Inst {
@@ -25,7 +26,7 @@ struct Inst {
   Inst& operator=(Inst&&) = default;                                 // Move assigment.
 
   std::string inst_name;     // Name of the instruction.
-  std::vector<arg_t> params; // parameters of the instruction.
+  std::vector<parser_arg_t> params; // parameters of the instruction.
 };
 
 using sentence = std::variant<Inst, std::string>;
@@ -34,7 +35,7 @@ std::expected<std::vector<sentence>, std::string> parse_stream(std::istream&);
 
 namespace impl {
 
-std::expected<Number_t, std::string> parse_number(std::istream&);
+std::expected<constants::number_t, std::string> parse_number(std::istream&);
 std::expected<std::string, std::string> parse_label(std::istream&);
 std::expected<unsigned char, std::string> parse_register(std::istream&);
 std::expected<std::string, std::string> parse_name(std::istream&);

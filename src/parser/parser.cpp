@@ -4,13 +4,15 @@
 
 #include <cassert>
 #include <charconv>
-#include <cstdint>
 #include <expected>
 #include <format>
 #include <system_error>
 
+#include "constants/constants.hpp"
+
 using namespace parser;
 using namespace parser::impl;
+using namespace constants;
 
 /// Return true if the character is a valid ASCII digit character.
 bool parser::impl::is_digit(char c) noexcept {
@@ -50,7 +52,7 @@ void parser::impl::skip_whitespaces(std::istream& stream) {
 }
 
 /// Parse a normal number.
-std::expected<Number_t, std::string> parser::impl::parse_number(std::istream& stream) {
+std::expected<number_t, std::string> parser::impl::parse_number(std::istream& stream) {
   std::string buffer;
   if (stream.peek() == '-') {
     buffer.push_back(stream.get());
@@ -64,10 +66,11 @@ std::expected<Number_t, std::string> parser::impl::parse_number(std::istream& st
     }
     buffer.push_back(stream.get());
   }
-  Number_t value = 0;
+  number_t value = 0;
   const auto [_, ec] = std::from_chars(buffer.data(), buffer.data() + buffer.size(), value);
   if (ec != std::errc()) {
-    return std::unexpected("Error parsing a number, unable to convert to number.");
+    return std::unexpected(
+        std::format("Error parsing a number, unable to convert to number ({})", std::make_error_code(ec).message()));
   }
   return value;
 }
@@ -91,7 +94,7 @@ std::expected<std::string, std::string> parser::impl::parse_label(std::istream& 
 }
 
 // Parse a register. Start with a $, and it is followed by a serie of numbers.
-std::expected<unsigned char, std::string> parser::impl::parse_register(std::istream& stream) {
+std::expected<reg_t, std::string> parser::impl::parse_register(std::istream& stream) {
   if (stream.get() != '$') {
     return std::unexpected("Error parsing register, expected a '$'");
   }

@@ -2,8 +2,11 @@
 
 #pragma once
 
+#include <array>
 #include <memory>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -16,9 +19,12 @@ using Label = size_t; // The line position where the label is located.
 using Argument = std::variant<Register, Number, Label>;
 
 /// Enum representing each instruction.
-enum class InstructionName { NOP };
+enum class InstructionName : size_t { NOP, ADD };
 
-std::string instruction_to_string(InstructionName) noexcept;
+constexpr auto INSTRUCTION_NAME_STRING = std::to_array<std::string_view>({"NOP", "ADD"});
+
+std::string instruction_to_string(InstructionName);
+std::optional<InstructionName> string_to_instruction(const std::string&) noexcept;
 
 /// Base class that represents each instruction.
 class Instruction {

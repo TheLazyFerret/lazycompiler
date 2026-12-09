@@ -17,6 +17,7 @@ set(CPP_VERSION cxx_std_23)
 option(TESTING "Enable test compilation" OFF)
 
 # Add the units directories.
+add_subdirectory(src/constants)
 add_subdirectory(src/parser)
 add_subdirectory(src/analyzer)
 add_subdirectory(src/instruction)

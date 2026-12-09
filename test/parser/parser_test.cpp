@@ -135,7 +135,7 @@ BOOST_AUTO_TEST_CASE(parse_instruction_1) {
   BOOST_TEST(result->inst_name == "INS2T");
   BOOST_REQUIRE_EQUAL(result->params.size(), 3);
 
-  BOOST_TEST(std::get<int>(result->params[0]) == 4939);
+  BOOST_TEST(std::get<std::int16_t>(result->params[0]) == 4939);
   BOOST_TEST(std::get<unsigned char>(result->params[1]) == static_cast<unsigned char>(84));
   BOOST_TEST(std::get<std::string>(result->params[2]) == "label");
 }

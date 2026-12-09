@@ -12,7 +12,8 @@
 
 namespace parser {
 
-using arg_t = std::variant<std::string, int, unsigned char>;
+using Number_t = std::int16_t;
+using arg_t = std::variant<std::string, Number_t, unsigned char>;
 
 // Parsed Instruction.
 struct Inst {
@@ -33,7 +34,7 @@ std::expected<std::vector<sentence>, std::string> parse_stream(std::istream&);
 
 namespace impl {
 
-std::expected<int, std::string> parse_number(std::istream&);
+std::expected<Number_t, std::string> parse_number(std::istream&);
 std::expected<std::string, std::string> parse_label(std::istream&);
 std::expected<unsigned char, std::string> parse_register(std::istream&);
 std::expected<std::string, std::string> parse_name(std::istream&);

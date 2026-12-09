@@ -4,6 +4,7 @@
 
 #include <cassert>
 #include <charconv>
+#include <cstdint>
 #include <expected>
 #include <format>
 #include <system_error>
@@ -49,7 +50,7 @@ void parser::impl::skip_whitespaces(std::istream& stream) {
 }
 
 /// Parse a normal number.
-std::expected<int, std::string> parser::impl::parse_number(std::istream& stream) {
+std::expected<Number_t, std::string> parser::impl::parse_number(std::istream& stream) {
   std::string buffer;
   if (stream.peek() == '-') {
     buffer.push_back(stream.get());
@@ -63,7 +64,7 @@ std::expected<int, std::string> parser::impl::parse_number(std::istream& stream)
     }
     buffer.push_back(stream.get());
   }
-  int value = 0;
+  Number_t value = 0;
   const auto [_, ec] = std::from_chars(buffer.data(), buffer.data() + buffer.size(), value);
   if (ec != std::errc()) {
     return std::unexpected("Error parsing a number, unable to convert to number.");

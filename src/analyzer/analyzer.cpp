@@ -57,6 +57,11 @@ std::expected<std::vector<instruction_t>, std::string> analyzer::analyze(const s
     if (!arguments_result) {
       return std::unexpected(arguments_result.error());
     }
+    auto instruction_result = instruction::factory(instruction_name.value(), arguments_result.value());
+    if (!instruction_result) {
+      return std::unexpected(instruction_result.error());
+    }
+    analyzed_instructions.push_back(std::move(instruction_result.value()));
   }
   return analyzed_instructions;
 }

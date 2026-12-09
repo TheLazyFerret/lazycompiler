@@ -3,6 +3,7 @@
 #pragma once
 
 #include <array>
+#include <expected>
 #include <memory>
 #include <optional>
 #include <string>
@@ -13,6 +14,9 @@
 #include "constants/constants.hpp"
 
 namespace instruction {
+
+class Instruction; // Fordward declaration.
+using instruction_t = std::unique_ptr<Instruction>;
 
 using argument_t = std::variant<constants::reg_t, constants::number_t, constants::label_t>;
 
@@ -50,8 +54,6 @@ public:
   std::string to_string() const final;
 };
 
-using instruction_t = std::unique_ptr<Instruction>;
-
-instruction_t factory(InstructionName, const std::vector<argument_t>&);
+std::expected<instruction_t, std::string> factory(InstructionName, const std::vector<argument_t>&);
 
 } // namespace instruction

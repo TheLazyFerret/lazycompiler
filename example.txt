@@ -6,6 +6,6 @@ INST1 : $145, -39493, @label; # This is a comment.
 @label;
 @this_is_another_label;
 
-INST2 : @label_2;
+INST2 : $1;
 
 INST3;

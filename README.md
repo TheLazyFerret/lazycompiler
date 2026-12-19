@@ -1,4 +1,4 @@
-# Cplusplus project template.
+# Project
 Template README.
 
 ## Usage

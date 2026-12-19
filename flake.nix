@@ -1,5 +1,5 @@
 {
-  description = "C++ development flake.";
+  description = "Odin development flake.";
   inputs = {
     nixpkgs-unstable.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
   };
@@ -13,19 +13,13 @@
     devShells.${system}.default = pkgs.mkShell.override {
       stdenv = pkgs.clangStdenv;
     } {
-      name = "cpp";
+      name = "odin";
       packages = with pkgs; [
-        # Cplusplus tools.
-        cmake 
-        ninja
-        clang-tools
-        valgrind
-        gdb
+        # Odin language stuff.
+        odin
         lldb
         git
-
-        # Cplus plus Libraries.
-        boost
+        valgrind
         
         # Nix tools.
         nixd

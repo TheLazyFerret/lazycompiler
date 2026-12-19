@@ -18,18 +18,25 @@ skip_whitespaces :: proc(parser: ^Parser) {
 }
 
 // Returns true if the rune is a valid string symbol.
-is_instruction_name_symbol :: proc(symbol: rune) -> bool {
-  if unicode.is_upper(symbol) {
+is_instruction_name_symbol :: proc(char: u8) -> bool {
+	if unicode.is_upper(rune(char)) {
     return true
-  } else if unicode.is_digit(symbol) {
+  } else if unicode.is_digit(rune(char)) {
     return true
   }
   return false
 }
 
-// Advance positions until find a whitespace.
-parse_instruction_name :: proc(parser: ^Parser, allocator: runtime.Allocator) -> (uint, ParserError) {
-  return 0, ParseInstructionError{}
+// Returns a slice with the extract name from the data, advancing in the parser.
+parse_instruction_name :: proc(parser: ^Parser) -> []u8 {
+	// This should be checked by the parse_instruction proc.
+	assert(is_instruction_name_symbol(parser.data[parser.pos]))
+	original_pos := parser.pos
+	for parser.pos < len(parser.data) {
+		if !is_instruction_name_symbol(parser.data[parser.pos]) do break
+		parser.pos += 1
+	}
+  return parser.data[original_pos:parser.pos]
 }
 
 // Parse a single instruction, returning the instruction, and the end position of it.

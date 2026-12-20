@@ -2,6 +2,9 @@
 
 package parser
 
+SEPARATOR :: u8(':')
+COMMA :: u8(',')
+
 // The state of the parser.
 Parser :: struct {
   data: []u8,
@@ -14,7 +17,10 @@ ParsedInstruction :: struct {
   arguments: []string,
 }
 
-ParseInstructionError :: distinct string
+ParseInstructionError :: struct {
+  msg: string,
+  pos: uint,
+}
 
 // Error returned during the parsing.
 ParserError :: union {

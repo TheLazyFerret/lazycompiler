@@ -1,8 +1,7 @@
 // LL-kind parser of the language.
 
-package parser
+package tokenizer
 
-import "base:runtime"
 import "core:unicode"
 
 // Advance positions in the parser until find a not whitespace character.
@@ -22,6 +21,18 @@ is_instruction_name_char :: proc(char: u8) -> bool {
   if unicode.is_upper(rune(char)) {
     return true
   } else if unicode.is_digit(rune(char)) {
+    return true
+  }
+  return false
+}
+
+// Return true if the character is a valid label char.
+is_label_char :: proc(char: u8) -> bool {
+  if unicode.is_letter(rune(char)) {
+    return true
+  } else if unicode.is_digit(rune(char)) {
+    return true
+  } else if char == '_' || char == '-' {
     return true
   }
   return false
@@ -64,10 +75,10 @@ parse_argument :: proc(parser: ^Parser) -> []u8 {
 
 // Parse a comment.
 parse_comment :: proc(parser: ^Parser) -> []u8 {
-  assert(parser.data[parser.pos] != '#')
+  assert(parser.data[parser.pos] != COMMENT_BEGIN)
   original_pos := parser.pos
   for parser.pos < len(parser.data) {
-    if parser.data[parser.pos] == '\n' {
+    if parser.data[parser.pos] == ENDLINE {
       break
     }
     parser.pos += 1
@@ -83,7 +94,7 @@ parse_instruction :: proc(parser: ^Parser) -> (ParsedInstruction, ParserError) {
   // Parse the name of the instruction.
   name := transmute(string)parse_instruction_name(parser)
   skip_whitespaces(parser)
-  if parser.data[parser.pos] != SEPARATOR {
+  if parser.data[parser.pos] != INSTR_SEPARATOR {
     return {}, ParseInstructionError{"Error parsing the instructions's separator", parser.pos}
   }
   parser.pos += 1
@@ -102,16 +113,36 @@ parse_instruction :: proc(parser: ^Parser) -> (ParsedInstruction, ParserError) {
       return {}, ParseInstructionError{"Error parser finished earlier than expected", parser.pos}
     }
     append(&args, transmute(string)arg)
-    if parser.data[parser.pos] == ',' {
+    if parser.data[parser.pos] == ARG_SEPARATOR {
       parser.pos += 1
       continue
-    } else if parser.data[parser.pos] == ';' {
+    } else if parser.data[parser.pos] == SENTENCE_SEPARATOR {
       break
     } else {
       delete(args)
       return {}, ParseInstructionError{"Unexpected symbol parsing a instruction", parser.pos}
     }
   }
-
   return ParsedInstruction{name, args[:]}, {}
+}
+
+// Parse a single label.
+parse_label :: proc(parser: ^Parser) -> (ParsedLabel, ParserError) {
+  assert(parser.data[parser.pos] == LABEL_BEGIN)
+  original_pos := parser.pos
+  parser.pos += 1
+  for parser.pos < len(parser.data) {
+    if !is_label_char(parser.data[parser.pos]) {
+      break
+    }
+    parser.pos += 1
+  }
+  label := parser.data[original_pos + 1:parser.pos]
+  skip_whitespaces(parser)
+
+  if parser.data[parser.pos] != SENTENCE_SEPARATOR {
+    return {}, ParseLabelError{"Unexpected symbol, expected a sentence separator", parser.pos}
+  }
+  parser.pos += 1
+  return transmute(ParsedLabel)label, {}
 }

@@ -18,6 +18,10 @@ bar :: proc(f: ^foo) {
   aux^ = aux^ * aux^
 }
 
+a :: proc (p : proc(a, b: int) -> bool) {
+	
+}
+
 main :: proc() {
 	data := "INSTR1 : dun, ejw, 3843, $hdhe, gheruw"
 	

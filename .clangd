@@ -1,3 +1,0 @@
-CompileFlags:
-  Remove: [-m*, -f*] # Remove only gcc flags to avoid annoying warnings
-  CompilationDatabase: build/develop

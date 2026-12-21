@@ -1,6 +1,6 @@
 // The types of the parser.
 
-package tokenizer
+package parser
 
 INSTR_SEPARATOR :: u8(':')
 SENTENCE_SEPARATOR :: u8(';')

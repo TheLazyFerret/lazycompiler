@@ -1,6 +1,6 @@
 // LL-kind parser of the language.
 
-package tokenizer
+package parser
 
 import "core:unicode"
 
@@ -146,3 +146,4 @@ parse_label :: proc(parser: ^Parser) -> (ParsedLabel, ParserError) {
   parser.pos += 1
   return transmute(ParsedLabel)label, {}
 }
+

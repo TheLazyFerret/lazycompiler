@@ -2,13 +2,6 @@
 
 package parser
 
-INSTR_SEPARATOR :: u8(':')
-SENTENCE_SEPARATOR :: u8(';')
-ARG_SEPARATOR :: u8(',')
-LABEL_BEGIN :: u8('@')
-COMMENT_BEGIN :: u8('#')
-ENDLINE :: u8('\n')
-
 // The state of the parser.
 Parser :: struct {
   data: []u8,
@@ -31,8 +24,9 @@ ParsedSentence :: union {
   ParsedLabel,
 }
 
+// Enum of errors returned by the parser.
 ParserError :: enum {
-	BadInstName,
-	ExpectedMoreArgs,
-	UnexpectedSymbol,
+  BadInstName,
+  ExpectedMoreArgs,
+  UnexpectedSymbol,
 }

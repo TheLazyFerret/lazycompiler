@@ -94,12 +94,15 @@ parse_instruction :: proc(parser: ^Parser) -> (ParsedInstruction, ParserError) {
   // Parse the name of the instruction.
   name := transmute(string)parse_instruction_name(parser)
   skip_whitespaces(parser)
-  if parser.data[parser.pos] == SENTENCE_SEPARATOR {
-  	// No arguments sentence.
-  	parser.pos += 1
-  	return ParsedInstruction{name, {}}, {}
+  if parser.pos >= len(parser.data) {
+    // The file ended too soon.
+    return ParsedInstruction{}, .UnexpectedSymbol
+  } else if parser.data[parser.pos] == SENTENCE_SEPARATOR {
+    // No arguments sentence.
+    parser.pos += 1
+    return ParsedInstruction{name, {}}, {}
   } else if parser.data[parser.pos] != INSTR_SEPARATOR {
-  	// There should be arguments, but found an unexpected symbol.
+    // There should be arguments, but found an unexpected symbol.
     return {}, .UnexpectedSymbol
   }
   parser.pos += 1
@@ -146,7 +149,10 @@ parse_label :: proc(parser: ^Parser) -> (ParsedLabel, ParserError) {
   label := parser.data[original_pos + 1:parser.pos]
   skip_whitespaces(parser)
 
-  if parser.data[parser.pos] != SENTENCE_SEPARATOR {
+  if parser.pos >= len(parser.data) {
+    // The file expected too soon.
+    return {}, .UnexpectedSymbol
+  } else if parser.data[parser.pos] != SENTENCE_SEPARATOR {
     return {}, .UnexpectedSymbol
   }
   parser.pos += 1
@@ -192,4 +198,10 @@ parse :: proc(data: []u8) -> ([]ParsedSentence, ParserError) {
   }
 
   return result[:], {}
+}
+
+delete_parser_result :: proc(sentences: []ParsedSentence) {
+  for sentence in sentences {
+
+  }
 }

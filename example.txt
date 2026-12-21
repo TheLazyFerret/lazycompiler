@@ -9,3 +9,4 @@ INST1 : $10, 8780, @label; # This is a comment.
 INST2 : $1;
 
 INST3;
+@la;

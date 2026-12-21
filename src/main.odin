@@ -16,5 +16,8 @@ main :: proc() {
   defer delete(data)
 
   parse_result, parse_error := parser.parse(data)
-  
+  if parse_error != nil {
+  	fmt.printfln("Error parsing file: {}", parse_error)
+   return
+  }
 }

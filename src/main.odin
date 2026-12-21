@@ -3,26 +3,18 @@
 package main
 
 import "core:fmt"
+import "core:os"
 
 import "./parser"
 
-foo :: struct {
-  number: u8,
-  slice: []u8,
-}
-
-bar :: proc(f: ^foo) {
-  some := f.slice
-  aux := &f.number
-
-  aux^ = aux^ * aux^
-}
-
-a :: proc (p : proc(a, b: int) -> bool) {
-	
-}
-
 main :: proc() {
-	data := "INSTR1 : dun, ejw, 3843, $hdhe, gheruw"
-	
+  data, data_err := os.read_entire_file("example.txt", context.allocator)
+  if data_err != nil {
+    fmt.printfln("Error opening file: {}", data_err)
+    return
+  }
+  defer delete(data)
+
+  parse_result, parse_error := parser.parse(data)
+  
 }

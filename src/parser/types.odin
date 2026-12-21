@@ -31,18 +31,8 @@ ParsedSentence :: union {
   ParsedLabel,
 }
 
-ParseInstructionError :: struct {
-  msg: string,
-  pos: uint,
-}
-
-ParseLabelError :: struct {
-  msg: string,
-  pos: uint,
-}
-
-// Error returned during the parsing.
-ParserError :: union {
-  ParseInstructionError,
-  ParseLabelError,
+ParserError :: enum {
+	BadInstName,
+	ExpectedMoreArgs,
+	UnexpectedSymbol,
 }

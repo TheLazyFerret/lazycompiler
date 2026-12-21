@@ -38,7 +38,7 @@ is_label_char :: proc(char: u8) -> bool {
   return false
 }
 
-/// Returns true if the character is a instruction delimitier.
+// Returns true if the character is a instruction delimitier.
 is_instruction_delimiter :: proc(char: u8) -> bool {
   if unicode.is_white_space(rune(char)) {
     return true
@@ -75,7 +75,7 @@ parse_argument :: proc(parser: ^Parser) -> []u8 {
 
 // Parse a comment.
 parse_comment :: proc(parser: ^Parser) -> []u8 {
-  assert(parser.data[parser.pos] != COMMENT_BEGIN)
+  assert(parser.data[parser.pos] == COMMENT_BEGIN)
   original_pos := parser.pos
   for parser.pos < len(parser.data) {
     if parser.data[parser.pos] == ENDLINE {
@@ -89,28 +89,33 @@ parse_comment :: proc(parser: ^Parser) -> []u8 {
 // Parse a single instruction, returning it if not find any error.
 parse_instruction :: proc(parser: ^Parser) -> (ParsedInstruction, ParserError) {
   if !is_instruction_name_char(parser.data[parser.pos]) {
-    return {}, ParseInstructionError{"Error parsing the name of the instruction", parser.pos}
+    return {}, .BadInstName
   }
   // Parse the name of the instruction.
   name := transmute(string)parse_instruction_name(parser)
   skip_whitespaces(parser)
-  if parser.data[parser.pos] != INSTR_SEPARATOR {
-    return {}, ParseInstructionError{"Error parsing the instructions's separator", parser.pos}
+  if parser.data[parser.pos] == SENTENCE_SEPARATOR {
+  	// No arguments sentence.
+  	parser.pos += 1
+  	return ParsedInstruction{name, {}}, {}
+  } else if parser.data[parser.pos] != INSTR_SEPARATOR {
+  	// There should be arguments, but found an unexpected symbol.
+    return {}, .UnexpectedSymbol
   }
   parser.pos += 1
-  args: [dynamic]string // Array for holding the arguments.
+  args := make([dynamic]string) // Array for holding the arguments.
   for parser.pos < len(parser.data) {
     // Parse the argument.
     skip_whitespaces(parser)
     arg := parse_argument(parser)
     if len(arg) == 0 {
       delete(args)
-      return {}, ParseInstructionError{"Error parsing argument (size == 0)", parser.pos}
+      return {}, .ExpectedMoreArgs
     }
     skip_whitespaces(parser)
     if (parser.pos >= len(parser.data)) {
       delete(args)
-      return {}, ParseInstructionError{"Error parser finished earlier than expected", parser.pos}
+      return {}, .ExpectedMoreArgs
     }
     append(&args, transmute(string)arg)
     if parser.data[parser.pos] == ARG_SEPARATOR {
@@ -120,9 +125,10 @@ parse_instruction :: proc(parser: ^Parser) -> (ParsedInstruction, ParserError) {
       break
     } else {
       delete(args)
-      return {}, ParseInstructionError{"Unexpected symbol parsing a instruction", parser.pos}
+      return {}, .UnexpectedSymbol
     }
   }
+  parser.pos += 1
   return ParsedInstruction{name, args[:]}, {}
 }
 
@@ -141,9 +147,49 @@ parse_label :: proc(parser: ^Parser) -> (ParsedLabel, ParserError) {
   skip_whitespaces(parser)
 
   if parser.data[parser.pos] != SENTENCE_SEPARATOR {
-    return {}, ParseLabelError{"Unexpected symbol, expected a sentence separator", parser.pos}
+    return {}, .UnexpectedSymbol
   }
   parser.pos += 1
   return transmute(ParsedLabel)label, {}
 }
 
+// Parse the data.
+parse :: proc(data: []u8) -> ([]ParsedSentence, ParserError) {
+  p := Parser{data, 0}
+
+  result := make([dynamic]ParsedSentence)
+
+  for p.pos < len(p.data) {
+    skip_whitespaces(&p)
+    if (p.pos >= len(p.data)) {
+      break
+    }
+    char := p.data[p.pos]
+    if is_instruction_name_char(char) {
+      // Instruction parsing.
+      ok, err := parse_instruction(&p)
+      if err != nil {
+        delete(result)
+        return {}, err
+      }
+      append(&result, ok)
+    } else if char == '@' {
+      // Label parsing.
+      ok, err := parse_label(&p)
+      if err != nil {
+        delete(result)
+        return {}, err
+      }
+      append(&result, ok)
+    } else if char == '#' {
+      // Comment parsing.
+      _ = parse_comment(&p)
+    } else {
+      delete(result)
+      return {}, .UnexpectedSymbol
+    }
+
+  }
+
+  return result[:], {}
+}

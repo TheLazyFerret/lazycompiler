@@ -17,8 +17,11 @@ main :: proc() {
 
   parse_result, parse_error := parser.parse(data)
   if parse_error != nil {
-  	fmt.printfln("Error parsing file: {}", parse_error)
-   return
+    fmt.printfln("Error parsing file: {}", parse_error)
+    return
   }
   defer parser.delete_parser_result(parse_result)
+  for sentence in parse_result {
+    fmt.println(sentence)
+  }
 }

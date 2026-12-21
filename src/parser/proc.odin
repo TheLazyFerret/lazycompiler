@@ -2,6 +2,7 @@
 
 package parser
 
+import "base:runtime"
 import "core:unicode"
 
 // Advance positions in the parser until find a not whitespace character.
@@ -87,7 +88,7 @@ parse_comment :: proc(parser: ^Parser) -> []u8 {
 }
 
 // Parse a single instruction, returning it if not find any error.
-parse_instruction :: proc(parser: ^Parser) -> (ParsedInstruction, ParserError) {
+parse_instruction :: proc(parser: ^Parser, allocator: runtime.Allocator) -> (ParsedInstruction, ParserError) {
   if !is_instruction_name_char(parser.data[parser.pos]) {
     return {}, .BadInstName
   }
@@ -106,7 +107,7 @@ parse_instruction :: proc(parser: ^Parser) -> (ParsedInstruction, ParserError) {
     return {}, .UnexpectedSymbol
   }
   parser.pos += 1
-  args := make([dynamic]string) // Array for holding the arguments.
+  args := make([dynamic]string, allocator) // Array for holding the arguments.
   for parser.pos < len(parser.data) {
     // Parse the argument.
     skip_whitespaces(parser)
@@ -160,10 +161,10 @@ parse_label :: proc(parser: ^Parser) -> (ParsedLabel, ParserError) {
 }
 
 // Parse the data.
-parse :: proc(data: []u8) -> ([]ParsedSentence, ParserError) {
+parse :: proc(data: []u8, allocator := context.allocator) -> ([]ParsedSentence, ParserError) {
   p := Parser{data, 0}
 
-  result := make([dynamic]ParsedSentence)
+  result := make([dynamic]ParsedSentence, allocator)
 
   for p.pos < len(p.data) {
     skip_whitespaces(&p)
@@ -173,7 +174,7 @@ parse :: proc(data: []u8) -> ([]ParsedSentence, ParserError) {
     char := p.data[p.pos]
     if is_instruction_name_char(char) {
       // Instruction parsing.
-      ok, err := parse_instruction(&p)
+      ok, err := parse_instruction(&p, allocator)
       if err != nil {
         delete(result)
         return {}, err

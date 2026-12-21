@@ -1,6 +1,6 @@
 //! Test for the parser package.
 
-package parser_test
+package tests
 
 import "../src/parser"
 import "core:testing"

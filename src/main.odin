@@ -20,4 +20,5 @@ main :: proc() {
   	fmt.printfln("Error parsing file: {}", parse_error)
    return
   }
+  defer parser.delete_parser_result(parse_result)
 }

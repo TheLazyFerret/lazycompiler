@@ -200,8 +200,10 @@ parse :: proc(data: []u8) -> ([]ParsedSentence, ParserError) {
   return result[:], {}
 }
 
+// Clean all allocated memory in the sentences slice.
 delete_parser_result :: proc(sentences: []ParsedSentence) {
   for sentence in sentences {
-
+    if inst, ok := sentence.(ParsedInstruction); ok do delete(inst.arguments)
   }
+  delete(sentences)
 }

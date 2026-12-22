@@ -13,9 +13,27 @@ ArgTypes :: union #no_nil {
   register,
 }
 
+InstructionType :: enum {
+  UNKNOWN, // Not registered instruction.
+  // Basic instructions.
+  NOP,
+  // Load instructions.
+  LI,
+  // Jump instructions.
+  JMP,
+  JZ,
+  JNZ,
+  // Alu instructions.
+  MOV,
+  ADD,
+  SUB,
+  AND,
+  OR,
+}
+
 // A analyzed generic instruction.
 Instruction :: struct {
-  name: string,
+  type: InstructionType,
   args: []ArgTypes,
 }
 
@@ -27,9 +45,10 @@ AnalyzerOutput :: struct {
 
 // Possible errors returned by the analyzer.
 AnalyzerError :: enum {
-	None,
+  None,
   BadNumber,
   NumberTooBig,
-  UnkownArgumentType,
+  UnknownArgumentType,
   RepeatedLabel,
+  UnknownInstruction,
 }

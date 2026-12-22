@@ -26,6 +26,7 @@ ParsedSentence :: union {
 
 // Enum of errors returned by the parser.
 ParserError :: enum {
+	None,
   BadInstName,
   ExpectedMoreArgs,
   UnexpectedSymbol,

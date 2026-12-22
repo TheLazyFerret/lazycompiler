@@ -133,7 +133,7 @@ parse_instruction :: proc(parser: ^Parser, allocator:= context.allocator) -> (Pa
     }
   }
   parser.pos += 1
-  return ParsedInstruction{name, args[:]}, {}
+  return ParsedInstruction{name, args[:]}, .None
 }
 
 // Parse a single label.
@@ -157,7 +157,7 @@ parse_label :: proc(parser: ^Parser) -> (ParsedLabel, ParserError) {
     return {}, .UnexpectedSymbol
   }
   parser.pos += 1
-  return transmute(ParsedLabel)label, {}
+  return transmute(ParsedLabel)label, .None
 }
 
 // Parse the data.

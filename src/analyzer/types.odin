@@ -2,9 +2,9 @@
 
 package analyzer
 
-number :: distinct int
-label :: distinct string
-register :: distinct u8
+number :: int
+label :: string
+register :: u8
 
 // Possible arguments types.
 ArgTypes :: union #no_nil {
@@ -20,12 +20,15 @@ Instruction :: struct {
 }
 
 // The output of the analuyzer.
-AnaylizerOutput :: struct {
-  labels: map[string]uint,
-  instructions: []ArgTypes,
+AnalyzerOutput :: struct {
+  instructions: []Instruction,
+  labels: map[label]uint,
 }
 
 // Possible errors returned by the analyzer.
 AnalyzerError :: enum {
+	None,
   BadNumber,
+  NumberTooBig,
+  UnkownArgumentType,
 }

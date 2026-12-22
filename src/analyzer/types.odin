@@ -7,13 +7,13 @@ label :: string
 register :: u8
 
 // Possible arguments types.
-ArgTypes :: union #no_nil {
+Arg_Types :: union #no_nil {
   number,
   label,
   register,
 }
 
-InstructionType :: enum {
+Instruction_Type :: enum {
   UNKNOWN, // Not registered instruction.
   // Basic instructions.
   NOP,
@@ -33,22 +33,47 @@ InstructionType :: enum {
 
 // A analyzed generic instruction.
 Instruction :: struct {
-  type: InstructionType,
-  args: []ArgTypes,
+  type: Instruction_Type,
+  args: []Arg_Types,
 }
 
 // The output of the analuyzer.
-AnalyzerOutput :: struct {
+Analyzer_Output :: struct {
   instructions: []Instruction,
   labels: map[label]uint,
 }
 
 // Possible errors returned by the analyzer.
-AnalyzerError :: enum {
-  None,
-  BadNumber,
-  NumberTooBig,
-  UnknownArgumentType,
-  RepeatedLabel,
-  UnknownInstruction,
+Analyzer_Error :: union {
+  Bad_Number,
+  Bad_Register,
+  Number_Too_Big,
+  Unknown_Argument_Type,
+  Repeated_Label,
+  Unknown_Instruction,
+}
+
+Bad_Number :: struct {
+  str: string,
+}
+
+Bad_Register :: struct {
+  str: string,
+}
+
+Number_Too_Big :: struct {
+  number: int,
+  max: int,
+}
+
+Unknown_Argument_Type :: struct {
+  str: string,
+}
+
+Repeated_Label :: struct {
+  label: string,
+}
+
+Unknown_Instruction :: struct {
+  str: string,
 }

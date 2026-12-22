@@ -8,7 +8,7 @@ import "core:unicode"
 import "../parser"
 
 // Analyze the name of the instruction, and return the correspondient enum variant.
-analyze_instruction_name :: proc(name: string) -> InstructionType {
+analyze_instruction_name :: proc(name: string) -> Instruction_Type {
   switch name {
   case "NOP":
     return .NOP
@@ -35,40 +35,40 @@ analyze_instruction_name :: proc(name: string) -> InstructionType {
 }
 
 // Attempt to convert the argument into a number.
-analyze_number :: proc(arg: string) -> (number, AnalyzerError) {
+analyze_number :: proc(arg: string) -> (number, Analyzer_Error) {
   n := 0
   result, ok := strconv.parse_int(arg, n = &n)
   if !ok || n != len(arg) {
-    return {}, .BadNumber
-  } else if result > int(max(number)) {
-    return {}, .NumberTooBig
+    return {}, Bad_Number{arg}
+  } else if result > max(number) {
+    return {}, Number_Too_Big{result, max(number)}
   }
-  return number(result), .None
+  return number(result), {}
 }
 
 // Attempt to convert the argument into a register.
-analyze_register :: proc(arg: string) -> (register, AnalyzerError) {
+analyze_register :: proc(arg: string) -> (register, Analyzer_Error) {
   n := 0
   result, ok := strconv.parse_uint(arg[1:], n = &n)
   if !ok || n != len(arg[1:]) {
-    return {}, .BadNumber
+    return {}, Bad_Register{arg}
   } else if result > uint(max(register)) {
-    return {}, .NumberTooBig
+    return {}, Number_Too_Big{int(result), int(max(register))}
   }
-  return register(result), .None
+  return register(result), {}
 }
 
 // Return an analyzer instruction, parsing each argument.
-analyze_instruction :: proc(p: parser.Parsed_Instruction, allocator := context.allocator) -> (ok: Instruction, err: AnalyzerError) {
+analyze_instruction :: proc(p: parser.Parsed_Instruction, allocator := context.allocator) -> (ok: Instruction, err: Analyzer_Error) {
   instr: Instruction
 
   // Analyze the name, attempting to convert it into a enum variant.
   instr.type = analyze_instruction_name(p.name)
   if instr.type == .UNKNOWN {
-    return {}, .UnknownInstruction
+    return {}, Unknown_Instruction{p.name}
   }
 
-  analyzed_args := make([dynamic]ArgTypes, allocator)
+  analyzed_args := make([dynamic]Arg_Types, allocator)
 
   // Analyze the arguments.
   for p_arg in p.arguments {
@@ -86,16 +86,16 @@ analyze_instruction :: proc(p: parser.Parsed_Instruction, allocator := context.a
       append(&analyzed_args, n)
     } else {
       delete(analyzed_args)
-      return {}, .UnknownArgumentType
+      return {}, Unknown_Argument_Type{p_arg}
     }
   }
 
   instr.args = analyzed_args[:]
-  return instr, .None
+  return instr, {}
 }
 
 // Analyze the output of the parser, converting it into a internal representation.
-analyze :: proc(data: []parser.Parsed_Sentence, allocator := context.allocator) -> (ok: AnalyzerOutput, err: AnalyzerError) {
+analyze :: proc(data: []parser.Parsed_Sentence, allocator := context.allocator) -> (ok: Analyzer_Output, err: Analyzer_Error) {
   labels := make(map[label]uint, allocator)
   instructions := make([dynamic]Instruction, allocator)
   for p_setence, n in data {
@@ -112,7 +112,7 @@ analyze :: proc(data: []parser.Parsed_Sentence, allocator := context.allocator) 
       if _, ok := labels[v]; ok {
         delete(labels)
         delete_instructions(instructions[:])
-        return {}, .RepeatedLabel
+        return {}, Repeated_Label{v}
       }
       map_insert(&labels, v, uint(n))
     }
@@ -123,7 +123,7 @@ analyze :: proc(data: []parser.Parsed_Sentence, allocator := context.allocator) 
 }
 
 // Clean all the memory allocated for the slices in the AnalyzerOutput.
-delete_analyzer_output :: proc(out: AnalyzerOutput) {
+delete_analyzer_output :: proc(out: Analyzer_Output) {
   delete_instructions(out.instructions)
   delete(out.labels)
 }

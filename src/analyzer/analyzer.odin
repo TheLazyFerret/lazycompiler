@@ -59,7 +59,7 @@ analyze_register :: proc(arg: string) -> (register, AnalyzerError) {
 }
 
 // Return an analyzer instruction, parsing each argument.
-analyze_instruction :: proc(p: parser.ParsedInstruction, allocator := context.allocator) -> (ok: Instruction, err: AnalyzerError) {
+analyze_instruction :: proc(p: parser.Parsed_Instruction, allocator := context.allocator) -> (ok: Instruction, err: AnalyzerError) {
   instr: Instruction
 
   // Analyze the name, attempting to convert it into a enum variant.
@@ -95,12 +95,12 @@ analyze_instruction :: proc(p: parser.ParsedInstruction, allocator := context.al
 }
 
 // Analyze the output of the parser, converting it into a internal representation.
-analyze :: proc(data: []parser.ParsedSentence, allocator := context.allocator) -> (ok: AnalyzerOutput, err: AnalyzerError) {
+analyze :: proc(data: []parser.Parsed_Sentence, allocator := context.allocator) -> (ok: AnalyzerOutput, err: AnalyzerError) {
   labels := make(map[label]uint, allocator)
   instructions := make([dynamic]Instruction, allocator)
   for p_setence, n in data {
     switch v in p_setence {
-    case parser.ParsedInstruction:
+    case parser.Parsed_Instruction:
       instr, err := analyze_instruction(v, allocator)
       if err != nil {
         delete(labels)
@@ -108,7 +108,7 @@ analyze :: proc(data: []parser.ParsedSentence, allocator := context.allocator) -
         return {}, err
       }
       append(&instructions, instr)
-    case parser.ParsedLabel:
+    case parser.Parsed_Label:
       if _, ok := labels[v]; ok {
         delete(labels)
         delete_instructions(instructions[:])

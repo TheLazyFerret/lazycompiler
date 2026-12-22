@@ -9,25 +9,29 @@ Parser :: struct {
 }
 
 // A single parsed instruction.
-ParsedInstruction :: struct {
+Parsed_Instruction :: struct {
   name: string,
   arguments: []string,
 }
 
 // A single parsed label.
-ParsedLabel :: string
+Parsed_Label :: string
 
 // A union with the possible parser sentences.
 // Comments are dropped during parsing.
-ParsedSentence :: union {
-  ParsedInstruction,
-  ParsedLabel,
+Parsed_Sentence :: union {
+  Parsed_Instruction,
+  Parsed_Label,
 }
 
-// Enum of errors returned by the parser.
-ParserError :: enum {
-	None,
-  BadInstName,
-  ExpectedMoreArgs,
-  UnexpectedSymbol,
+// Errors returned by the parser.
+Parser_Error :: union {
+  Expected_More_Args,
+  Unexpected_Symbol,
+}
+
+Expected_More_Args :: distinct bool
+
+Unexpected_Symbol :: struct {
+  pos: uint,
 }

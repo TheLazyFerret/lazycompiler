@@ -88,23 +88,23 @@ parse_comment :: proc(parser: ^Parser) -> []u8 {
 }
 
 // Parse a single instruction, returning it if not find any error.
-parse_instruction :: proc(parser: ^Parser, allocator:= context.allocator) -> (ParsedInstruction, ParserError) {
+parse_instruction :: proc(parser: ^Parser, allocator := context.allocator) -> (Parsed_Instruction, Parser_Error) {
   if !is_instruction_name_char(parser.data[parser.pos]) {
-    return {}, .BadInstName
+    return {}, Unexpected_Symbol{pos = parser.pos}
   }
   // Parse the name of the instruction.
   name := transmute(string)parse_instruction_name(parser)
   skip_whitespaces(parser)
   if parser.pos >= len(parser.data) {
     // The file ended too soon.
-    return ParsedInstruction{}, .UnexpectedSymbol
+    return Parsed_Instruction{}, Unexpected_Symbol{parser.pos}
   } else if parser.data[parser.pos] == SENTENCE_SEPARATOR {
     // No arguments sentence.
     parser.pos += 1
-    return ParsedInstruction{name, {}}, {}
+    return Parsed_Instruction{name, {}}, {}
   } else if parser.data[parser.pos] != INSTR_SEPARATOR {
     // There should be arguments, but found an unexpected symbol.
-    return {}, .UnexpectedSymbol
+    return {}, Unexpected_Symbol{parser.pos}
   }
   parser.pos += 1
   args := make([dynamic]string, allocator) // Array for holding the arguments.
@@ -114,12 +114,12 @@ parse_instruction :: proc(parser: ^Parser, allocator:= context.allocator) -> (Pa
     arg := parse_argument(parser)
     if len(arg) == 0 {
       delete(args)
-      return {}, .ExpectedMoreArgs
+      return {}, Expected_More_Args{}
     }
     skip_whitespaces(parser)
     if (parser.pos >= len(parser.data)) {
       delete(args)
-      return {}, .ExpectedMoreArgs
+      return {}, Expected_More_Args{}
     }
     append(&args, transmute(string)arg)
     if parser.data[parser.pos] == ARG_SEPARATOR {
@@ -129,15 +129,15 @@ parse_instruction :: proc(parser: ^Parser, allocator:= context.allocator) -> (Pa
       break
     } else {
       delete(args)
-      return {}, .UnexpectedSymbol
+      return {}, Expected_More_Args{}
     }
   }
   parser.pos += 1
-  return ParsedInstruction{name, args[:]}, .None
+  return Parsed_Instruction{name, args[:]}, {}
 }
 
 // Parse a single label.
-parse_label :: proc(parser: ^Parser) -> (ParsedLabel, ParserError) {
+parse_label :: proc(parser: ^Parser) -> (Parsed_Label, Parser_Error) {
   assert(parser.data[parser.pos] == LABEL_BEGIN)
   original_pos := parser.pos
   parser.pos += 1
@@ -152,19 +152,19 @@ parse_label :: proc(parser: ^Parser) -> (ParsedLabel, ParserError) {
 
   if parser.pos >= len(parser.data) {
     // The file expected too soon.
-    return {}, .UnexpectedSymbol
+    return {}, Unexpected_Symbol{parser.pos}
   } else if parser.data[parser.pos] != SENTENCE_SEPARATOR {
-    return {}, .UnexpectedSymbol
+    return {}, Unexpected_Symbol{parser.pos}
   }
   parser.pos += 1
-  return transmute(ParsedLabel)label, .None
+  return transmute(Parsed_Label)label, {}
 }
 
 // Parse the data.
-parse :: proc(data: []u8, allocator := context.allocator) -> ([]ParsedSentence, ParserError) {
+parse :: proc(data: []u8, allocator := context.allocator) -> ([]Parsed_Sentence, Parser_Error) {
   p := Parser{data, 0}
 
-  result := make([dynamic]ParsedSentence, allocator)
+  result := make([dynamic]Parsed_Sentence, allocator)
 
   for p.pos < len(p.data) {
     skip_whitespaces(&p)
@@ -193,7 +193,7 @@ parse :: proc(data: []u8, allocator := context.allocator) -> ([]ParsedSentence, 
       _ = parse_comment(&p)
     } else {
       delete(result)
-      return {}, .UnexpectedSymbol
+      return {}, Unexpected_Symbol{p.pos}
     }
 
   }
@@ -202,9 +202,9 @@ parse :: proc(data: []u8, allocator := context.allocator) -> ([]ParsedSentence, 
 }
 
 // Clean all allocated memory in the sentences slice.
-delete_parser_result :: proc(sentences: []ParsedSentence) {
+delete_parser_result :: proc(sentences: []Parsed_Sentence) {
   for sentence in sentences {
-    if inst, ok := sentence.(ParsedInstruction); ok do delete(inst.arguments)
+    if inst, ok := sentence.(Parsed_Instruction); ok do delete(inst.arguments)
   }
   delete(sentences)
 }

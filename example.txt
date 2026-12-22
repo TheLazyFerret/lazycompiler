@@ -10,3 +10,4 @@ INST2 : $1;
 
 INST3;
 @la;
+@la;

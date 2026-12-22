@@ -31,4 +31,5 @@ AnalyzerError :: enum {
   BadNumber,
   NumberTooBig,
   UnkownArgumentType,
+  RepeatedLabel,
 }

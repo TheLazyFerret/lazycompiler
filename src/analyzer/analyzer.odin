@@ -70,11 +70,16 @@ analyze :: proc(data: []parser.ParsedSentence, allocator := context.allocator) -
       instr, err := analyze_instruction(v, allocator)
       if err != nil {
         delete(labels)
-        delete(instructions)
+        delete_instructions(instructions[:])
         return {}, err
       }
       append(&instructions, instr)
     case parser.ParsedLabel:
+    	if _, ok := labels[v]; ok {
+     		delete(labels)
+       	delete_instructions(instructions[:])
+        return {}, .RepeatedLabel
+     }
       map_insert(&labels, v, uint(n))
     }
   }
@@ -85,9 +90,14 @@ analyze :: proc(data: []parser.ParsedSentence, allocator := context.allocator) -
 
 // Clean all the memory allocated for the slices in the AnalyzerOutput.
 delete_analyzer_output :: proc(out: AnalyzerOutput) {
-	for instr in out.instructions {
+	delete_instructions(out.instructions)
+	delete(out.labels)
+}
+
+// Clean all the memory allocated by the instructions.
+delete_instructions :: proc(instrs: []Instruction) {
+	for instr in instrs {
 		delete(instr.args)
 	}
-	delete(out.instructions)
-	delete(out.labels)
+	delete(instrs)
 }

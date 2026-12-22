@@ -88,7 +88,7 @@ parse_comment :: proc(parser: ^Parser) -> []u8 {
 }
 
 // Parse a single instruction, returning it if not find any error.
-parse_instruction :: proc(parser: ^Parser, allocator: runtime.Allocator) -> (ParsedInstruction, ParserError) {
+parse_instruction :: proc(parser: ^Parser, allocator:= context.allocator) -> (ParsedInstruction, ParserError) {
   if !is_instruction_name_char(parser.data[parser.pos]) {
     return {}, .BadInstName
   }

@@ -15,7 +15,7 @@ ParsedInstruction :: struct {
 }
 
 // A single parsed label.
-ParsedLabel :: distinct string
+ParsedLabel :: string
 
 // A union with the possible parser sentences.
 // Comments are dropped during parsing.
